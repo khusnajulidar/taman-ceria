@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taman Ceria: belajar Islami untuk TK</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
+body{font-family:'Baloo 2',system-ui,sans-serif;background:#d9f3ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'%3E%3Cpath d='M0 70q100-50 200 0t200 0v50H0z' fill='%23a6e0a0'/%3E%3Cpath d='M0 95q100-40 200 0t200 0v25H0z' fill='%2363c27c'/%3E%3C/svg%3E") bottom/100% auto no-repeat fixed;color:#173f3a;min-height:100vh;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));text-align:center}
+main{max-width:520px;margin:auto}
+h1{font-size:30px}h2{font-size:20px;margin-top:16px}
+button{font:800 22px 'Baloo 2',system-ui,sans-serif;color:inherit;background:#fff;border:0;border-radius:18px;padding:12px;min-height:60px;box-shadow:0 5px 0 #173f3a33;cursor:pointer}
+button:focus-visible{outline:4px solid #f08a24}
+.grid{display:grid;gap:12px;margin-top:14px}
+.ar{font-family:'Noto Naskh Arabic',serif;font-size:44px;line-height:1.6}
+.card{min-height:96px}
+.card.shut{background:#1f8a70;color:transparent}
+.ok{background:#ffe27a}
+canvas{width:min(100%,420px);aspect-ratio:1;background:#fff;border-radius:24px;touch-action:none;margin-top:12px}
+#msg{min-height:34px;font-size:22px;margin-top:10px}
+.gelembung{aspect-ratio:1;border-radius:50%;max-width:150px;width:100%;justify-self:center;font-size:56px;background:radial-gradient(circle at 30% 30%,#fff,#bfe7ff);animation:ayun 3s ease-in-out infinite alternate}
+.gelembung.ok{background:#ffe27a}
+@keyframes ayun{to{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.gelembung{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<div id="msg" aria-live="polite"></div>
+<div id="area"></div>
+<div class="grid" id="foot"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NAMA={'ا':'alif','ب':'ba','ت':'ta','ث':'tsa','ج':'jim','ح':'ha','خ':'kho','د':'dal','ذ':'dzal','ر':'ro','ز':'zai','س':'sin','ش':'syin'};
+const PAIRS=['ابت','ثجحخ','دذرزسش'], TRACE=['ابت','ثجح','خدذ'];
+const W={bis:['🌿','Bismillah'],tel:['✋','Cuci telapak tangan'],kum:['👄','Kumur dan hirup air'],waj:['💦','Basuh wajah'],tan:['💪','Basuh tangan sampai siku'],kep:['💧','Usap kepala dan telinga'],kak:['🦶','Basuh kaki sampai mata kaki'],doa:['🤲','Doa setelah wudhu']};
+const WUDHU=[['waj','tan','kep','kak'],['tel','kum','waj','tan','kep','kak'],['bis','tel','kum','waj','tan','kep','kak','doa']];
+let ac, run=0;
+const acak=a=>[...a].sort(()=>Math.random()-.5);
+/* Suara: rekaman audio/<kunci>.mp3, cadangan suara bawaan perangkat. */
+let antre=0,kini;
+const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-');
+function putar(k,teks){return new Promise(ok=>{
+  kini=new Audio(`audio/${k}.mp3`);kini.onended=ok;
+  kini.play().catch(()=>{if(!window.speechSynthesis)return ok();const u=new SpeechSynthesisUtterance(teks);u.lang='id-ID';u.pitch=.7;u.rate=.85;u.onend=ok;speechSynthesis.speak(u)});
+})}
+async function ucap(k,teks,lain=[]){
+  const id=++antre;if(kini)kini.pause();if(window.speechSynthesis)speechSynthesis.cancel();
+  for(const[a,b]of[[k,teks],...lain]){if(id!==antre)return;await putar(a,b)}
+}
+/* Efek: nada geser pendek, tanpa melodi. */
+function bunyi(a,b){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();
+  const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+  o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.18);
+  v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.2);
+}
+const benar=()=>bunyi(500,950), coba=()=>bunyi(240,180);
+function tombol(induk,isi,aksi,kelas=''){const b=document.createElement('button');b.innerHTML=isi;b.className=kelas;b.onclick=()=>aksi(b);induk.append(b);return b}
+function layar(judul,pesan){run++;$('title').textContent=judul;$('msg').textContent=pesan;$('area').innerHTML='';$('foot').innerHTML=''}
+function grid(n){const d=document.createElement('div');d.className='grid';d.style.gridTemplateColumns=`repeat(${n},1fr)`;$('area').append(d);return d}
+function menu(){
+  layar('Taman Ceria','Pilih permainan');
+  [['🔤 Cocokkan Huruf',kartu],['✏️ Tebalkan Huruf',tebal],['💧 Urutan Wudhu',wudhu],['⛵ Balap Perahu',perahu],['🫧 Gelembung Huruf',gelembung]].forEach(([n,f])=>{
+    const h=document.createElement('h2');h.textContent=n;$('area').append(h);
+    const g=grid(3);[0,1,2].forEach(l=>tombol(g,'⭐'.repeat(l+1),()=>f(l)));
+  });
+}
+function selesai(f,l){
+  benar();$('msg').textContent='Masya Allah, selesai! ⭐';ucap('selesai','Masya Allah, selesai');
+  if(l<2)tombol($('foot'),'Lanjut ▶',()=>f(l+1));
+}
+function kembali(){tombol($('foot'),'🏠 Menu',menu)}
+function kartu(l){
+  layar('Cocokkan Huruf','Ingat hurufnya, lalu cari pasangannya');kembali();
+  const g=grid(l===2?4:l===1?4:3),id=run;let buka=null,kunci=true,dapat=0;
+  const semua=acak([...PAIRS[l],...PAIRS[l]]).map(h=>{
+    const b=tombol(g,h,b=>{
+      if(kunci||b===buka||!b.classList.contains('shut'))return;
+      b.classList.remove('shut');ucap(NAMA[h],NAMA[h]);
+      if(!buka){buka=b;return}
+      if(buka.textContent===h){benar();b.classList.add('ok');buka.classList.add('ok');buka=null;if(++dapat===PAIRS[l].length)selesai(kartu,l)}
+      else{kunci=true;const a=buka;buka=null;setTimeout(()=>{coba();a.classList.add('shut');b.classList.add('shut');kunci=false},900)}
+    },'card ar');return b});
+  setTimeout(()=>{if(id!==run)return;semua.forEach(b=>b.classList.add('shut'));kunci=false},3000);
+}
+function tebal(l,i=0){
+  const h=TRACE[l][i],id=run+1;
+  layar(`Huruf ${NAMA[h]}`,'Tebalkan dengan jari');
+  const c=document.createElement('canvas');c.width=c.height=420;$('area').append(c);
+  tombol($('foot'),'🔊 Dengar',()=>ucap(NAMA[h],NAMA[h]));
+  tombol($('foot'),'Ulangi',()=>tebal(l,i));kembali();
+  const x=c.getContext('2d',{willReadFrequently:true});let titik=[],lalu=null,done=false;
+  const tulis=(k,warna)=>{k.fillStyle=warna;k.font="700 260px 'Noto Naskh Arabic',serif";k.textAlign='center';k.textBaseline='middle';k.fillText(h,210,200)};
+  (document.fonts?document.fonts.load("700 260px 'Noto Naskh Arabic'",h):Promise.resolve()).catch(()=>{}).then(()=>{
+    if(id!==run)return;
+    tulis(x,'#cfe3dd');
+    const m=document.createElement('canvas');m.width=m.height=420;const mx=m.getContext('2d');tulis(mx,'#000');
+    const d=mx.getImageData(0,0,420,420).data;
+    for(let y=0;y<420;y+=8)for(let px=0;px<420;px+=8)if(d[(y*420+px)*4+3]>128)titik.push([px,y]);
+  });
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*420/r.width,(e.clientY-r.top)*420/r.height]};
+  const total=()=>titik.length;let awal=0;
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);awal=awal||total();lalu=pos(e);gores(lalu)};
+  c.onpointermove=e=>{if(lalu)gores(pos(e))};
+  c.onpointerup=c.onpointercancel=()=>lalu=null;
+  function gores(p){
+    x.strokeStyle='#f08a24';x.lineWidth=34;x.lineCap='round';x.beginPath();x.moveTo(...lalu);x.lineTo(...p);x.stroke();
+    const n=Math.ceil(Math.hypot(p[0]-lalu[0],p[1]-lalu[1])/8)||1;
+    for(let s=0;s<=n;s++){const a=lalu[0]+(p[0]-lalu[0])*s/n,b=lalu[1]+(p[1]-lalu[1])*s/n;titik=titik.filter(t=>Math.hypot(t[0]-a,t[1]-b)>20)}
+    lalu=p;
+    if(!done&&awal&&titik.length<awal*.15){
+      done=true;
+      if(i<2){benar();$('msg').textContent='Bagus! ⭐';setTimeout(()=>{if(id===run)tebal(l,i+1)},1200)}else selesai(tebal,l);
+    }
+  }
+}
+function wudhu(l){
+  layar('Urutan Wudhu','Sentuh gerakan secara berurutan');kembali();
+  const urut=WUDHU[l],g=grid(2);let n=0;
+  ucap('wudhu','Ayo urutkan wudhu. Mulai dari yang pertama.');
+  acak(urut).forEach(k=>tombol(g,`<div style="font-size:40px">${W[k][0]}</div>${W[k][1]}`,b=>{
+    if(b.classList.contains('ok'))return;
+    ucap(k,W[k][1]);
+    if(k!==urut[n]){coba();$('msg').textContent='Coba yang lain, ya';return}
+    benar();b.classList.add('ok');n++;$('msg').textContent=`${n}. ${W[k][1]}`;
+    b.insertAdjacentHTML('afterbegin',`<div>${n}</div>`);
+    if(n===urut.length)setTimeout(()=>{if(b.isConnected)selesai(wudhu,l)},1500);
+  }));
+}
+/* Balap Perahu: tanpa lawan dan tanpa waktu. Format soal: [pertanyaan, jawaban benar, pengecoh...] */
+const SOAL=[
+  [...'ابتجد'].map((h,i,a)=>[`Mana huruf ${NAMA[h]}?`,h,a[(i+1)%5],a[(i+2)%5]]),
+  [['Makan memakai tangan yang mana?','Kanan','Kiri'],['Sebelum makan kita membaca?','Bismillah','Diam saja'],['Masuk rumah kita mengucapkan?','Salam','Berteriak'],['Minum sebaiknya sambil?','Duduk','Berlari'],['Saat menguap, mulut kita?','Ditutup','Dibuka lebar']],
+  [['Selesai makan, kita mengucapkan?','Alhamdulillah','Bismillah'],['Bertemu teman, kita mengucapkan?',"Assalamu'alaikum",'Selamat tinggal'],['Setelah bersin, kita mengucapkan?','Alhamdulillah','Aduh'],['Diberi hadiah, kita mengucapkan?','Jazakallahu khairan','Kurang banyak'],['Ada yang memberi salam, kita menjawab?',"Wa'alaikumussalam",'Diam saja']]
+];
+function laut(n){
+  const x=20+n*52;
+  return `<svg viewBox="0 0 400 170" width="100%" style="border-radius:24px;margin-top:12px;background:#bfe7ff">
+  <circle cx="60" cy="35" r="20" fill="#ffe27a"/><path d="M290 125q55-35 110 0z" fill="#63c27c"/>
+  <g fill="#fff"><rect x="325" y="75" width="44" height="34"/><rect x="374" y="52" width="10" height="57"/></g>
+  <path d="M322 77q25-38 50 0z M372 54l7-16 7 16z" fill="#1f8a70"/><rect x="340" y="90" width="14" height="19" rx="7" fill="#8a5a3b"/>
+  <path d="M0 122q25-10 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V170H0z" fill="#3a9bd8"/>
+  <g style="transform:translateX(${x}px);transition:transform .8s"><path d="M0 108h64l-12 22H12z" fill="#8a5a3b"/><path d="M32 52v54" stroke="#5a3a26" stroke-width="4"/><path d="M36 54l28 46H36z" fill="#ff6b5e"/><path d="M28 62L6 100h22z" fill="#fff"/></g></svg>`;
+}
+function perahu(l,n=0){
+  layar('Balap Perahu','');const id=run;kembali();
+  const kotak=document.createElement('div');kotak.innerHTML=laut(Math.max(n-1,0));$('area').append(kotak);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n)kotak.querySelector('g[style]').style.transform=`translateX(${20+n*52}px)`}));
+  if(n===5){selesai(perahu,l);return}
+  const[tanya,betul,...lain]=SOAL[l][n], pilihan=acak([betul,...lain]);
+  const dengar=()=>ucap(`soal${l+1}-${n+1}`,tanya,l?pilihan.map(p=>['p-'+slug(p),p]):[]);
+  $('msg').textContent=tanya;tombol($('foot'),'🔊 Dengar',dengar);dengar();
+  const g=grid(l?1:3);let sudah=false;
+  pilihan.forEach(p=>tombol(g,p,b=>{
+    if(sudah)return;
+    if(p!==betul){coba();$('msg').textContent='Coba lagi, ya';ucap('coba','Coba lagi ya');return}
+    sudah=true;benar();b.classList.add('ok');$('msg').textContent='Benar! ⛵';
+    setTimeout(()=>{if(id===run)perahu(l,n+1)},1000);
+  },l?'':'ar'));
+}
+const BULAT=['ابت','جحخ','دذرزس'];
+function gelembung(l,n=0){
+  layar('Gelembung Huruf','');const id=run;kembali();
+  if(n===5){selesai(gelembung,l);return}
+  const huruf=BULAT[l], t=huruf[n%huruf.length], nama=NAMA[t];
+  const dengar=()=>ucap('cari-'+nama,`Cari huruf ${nama}`);
+  $('msg').textContent=`Cari huruf ${nama} (${n+1}/5)`;tombol($('foot'),'🔊 Dengar',dengar);dengar();
+  const g=grid(2);let sudah=false;
+  const pilih=acak([t,...acak([...huruf].filter(h=>h!==t)).slice(0,l?3:2)]);
+  pilih.forEach((h,i)=>{const b=tombol(g,h,b=>{
+    if(sudah)return;
+    if(h!==t){coba();ucap('coba','Coba lagi ya');return}
+    sudah=true;benar();b.classList.add('ok');setTimeout(()=>{if(id===run)gelembung(l,n+1)},900);
+  },'ar gelembung');b.style.animationDelay=`-${i*.7}s`});
+}
+menu();
+</script>
+</body>
+</html>
