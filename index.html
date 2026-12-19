@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Taman Ceria: belajar Islami untuk TK</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f8a70">
+<meta name="description" content="Game Islami untuk TK: huruf hijaiyah, wudhu, dan adab sehari-hari.">
+
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
@@ -179,6 +185,22 @@ function gelembung(l,n=0){
   },'ar gelembung');b.style.animationDelay=`-${i*.7}s`});
 }
 menu();
+</script>
+<script>
+/* Mode offline: daftarkan service worker; tampilkan kabar singkat saat pertama kali siap. */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const pertama=!navigator.serviceWorker.controller;
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.ready.then(()=>{
+      if(!pertama)return;
+      const t=document.createElement('div');t.setAttribute('role','status');
+      t.textContent='✓ Siap dimainkan tanpa internet';
+      t.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#173f3a;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 4px 14px #0004;pointer-events:none;transition:opacity .5s';
+      document.body.append(t);setTimeout(()=>t.style.opacity=0,3200);setTimeout(()=>t.remove(),3800);
+    }).catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
