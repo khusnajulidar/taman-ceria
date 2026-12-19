@@ -26,23 +26,25 @@ main{max-width:520px;margin:auto;position:relative}
 @keyframes awan{from{transform:translateX(-160px)}to{transform:translateX(560px)}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 
-/* Kepala: judul, bintang, maskot dengan gelembung bicara */
+/* Kepala: judul, bintang, maskot pelita dengan gelembung bicara */
 .atas{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:26px;line-height:1.1;text-align:left}
 #skor{font:800 20px 'Baloo 2',system-ui,sans-serif;background:#ffffffd9;border-radius:99px;padding:2px 12px;white-space:nowrap;box-shadow:0 3px 0 #173f3a22}
 .bicara{display:flex;align-items:center;gap:6px;margin-top:6px}
 #maskot{width:78px;flex:none}
 #maskot svg{width:100%;display:block;transform-origin:50% 90%}
-#maskot .m2,#maskot .m3{display:none}
-#maskot.senang .m1,#maskot.oops .m1{display:none}
-#maskot.senang .m2{display:inline}
-#maskot.oops .m3{display:inline}
+#maskot .kilau{display:none;transform-box:fill-box;transform-origin:center}
+#maskot .cahaya{opacity:.75;transition:opacity .3s}
+#maskot .api{transform-box:fill-box;transform-origin:50% 100%;animation:api 1.6s ease-in-out infinite alternate;transition:opacity .3s}
+#maskot.senang .cahaya{opacity:1}
+#maskot.senang .kilau{display:inline;animation:kilau .5s 2}
 #maskot.senang svg{animation:loncat .5s 2}
-#maskot.oops svg{animation:geleng .55s}
-.mata{transform-box:fill-box;transform-origin:center;animation:kedip 4.5s infinite}
-@keyframes kedip{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#maskot.oops .cahaya,#maskot.oops .api{opacity:.3}
+#maskot.oops svg{transform-origin:50% 8%;animation:geleng .7s}
+@keyframes api{from{transform:scaleY(.93) skewX(-3deg)}to{transform:scaleY(1.05) skewX(3deg)}}
+@keyframes kilau{50%{transform:scale(1.35) rotate(15deg)}}
 @keyframes loncat{40%{transform:translateY(-14px) scale(1.06)}}
-@keyframes geleng{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes geleng{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 #msg{flex:1;min-height:54px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:22px;padding:6px 14px;font-size:21px;line-height:1.15;position:relative;box-shadow:0 4px 0 #173f3a22}
 #msg::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff}
 #msg:empty{visibility:hidden}
@@ -160,13 +162,16 @@ button:focus-visible{outline:4px solid #f08a24}
   <div class="bicara">
     <div id="maskot" class="diam" aria-hidden="true">
       <svg viewBox="0 0 100 100">
-        <path d="M50 28C46 10 28 4 20 12c8 10 20 16 30 16z" fill="#4cb36b"/><path d="M50 28C54 10 72 4 80 12c-8 10-20 16-30 16z" fill="#3fa561"/>
-        <circle cx="50" cy="62" r="34" fill="#a8e68a" stroke="#2e8f4e" stroke-width="3"/>
-        <g class="mata"><circle cx="37" cy="56" r="6" fill="#173f3a"/><circle cx="63" cy="56" r="6" fill="#173f3a"/><circle cx="39" cy="54" r="2" fill="#fff"/><circle cx="65" cy="54" r="2" fill="#fff"/></g>
-        <circle cx="27" cy="70" r="6" fill="#ff9aa2" opacity=".65"/><circle cx="73" cy="70" r="6" fill="#ff9aa2" opacity=".65"/>
-        <path class="m1" d="M41 70q9 9 18 0" stroke="#173f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <path class="m2" d="M38 68q12 20 24 0z" fill="#c94b4b" stroke="#173f3a" stroke-width="3" stroke-linejoin="round"/>
-        <ellipse class="m3" cx="50" cy="76" rx="5" ry="4" fill="#173f3a"/>
+        <defs><radialGradient id="cahaya"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+        <circle class="cahaya" cx="50" cy="56" r="44" fill="url(#cahaya)"/>
+        <circle cx="50" cy="8" r="5" fill="none" stroke="#b8860b" stroke-width="3"/>
+        <path d="M34 24h32l-6-11H40z" fill="#c9972b"/>
+        <path d="M32 24h36l6 14v30l-6 14H32l-6-14V38z" fill="#fff3c4" fill-opacity=".85" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M43 24v52M57 24v52" stroke="#c9972b" stroke-width="2" opacity=".55"/>
+        <path class="api" d="M50 38c9 9 11 16 11 23a11 11 0 0 1-22 0c0-7 2-14 11-23z" fill="#ffb703"/>
+        <path d="M50 51c4 4 5 8 5 11a5 5 0 0 1-10 0c0-3 1-7 5-11z" fill="#fff6d0"/>
+        <path d="M29 82h42l-4 11H33z" fill="#c9972b"/>
+        <g class="kilau" fill="#ffd166"><path d="M13 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M87 44l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/></g>
       </svg>
     </div>
     <div id="msg" aria-live="polite"></div>
@@ -242,7 +247,7 @@ function langkah(){
 }
 function konfetiDi(el,n,warna){const r=el.getBoundingClientRect();konfeti(r.left+r.width/2,r.top+r.height/2,n,warna)}
 
-/* Maskot Kuncup: senang saat benar, "oops" lembut saat salah. */
+/* Maskot Pelita: benda mati tanpa wajah. Menyala terang dan berkilau saat benar; redup dan berayun lembut saat salah. */
 function maskot(e){const m=$('maskot');m.className=e;clearTimeout(maskot.t);maskot.t=setTimeout(()=>m.className='diam',1400)}
 function gojang(b){b.classList.remove('gojang');void b.offsetWidth;b.classList.add('gojang')}
 function salahi(b){S.salah++;coba();getar(40);maskot('oops');if(b)gojang(b)}
